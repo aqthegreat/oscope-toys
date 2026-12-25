@@ -8,6 +8,7 @@ Written for and tested on a Siglent SDS824X HD. Other SDS800X HD models may work
 | Tool | What it does |
 |---|---|
 | `aprs-monitor` | Live SNR and MER of 144.390 MHz APRS packets (does not decode them) |
+| `acars-monitor` | Decodes ACARS text messages between aircraft and the ground, 129 to 132 MHz |
 | `tv-monitor` | Logs MER and power of VHF digital TV channels for 24 hours, with an HTML report |
 
 ## Before you connect an antenna
@@ -48,6 +49,28 @@ Ctrl-C stops it.
   scope's screen.
 - MER here means how constant the FM signal's amplitude is. It does not see phase errors.
 
+## ACARS monitor
+
+```
+.venv/bin/python acars-monitor/acars_monitor.py
+.venv/bin/python acars-monitor/acars_monitor.py --channels 130.025 130.450 131.550
+.venv/bin/python acars-monitor/acars_monitor.py --sensitive
+```
+
+Prints each transmission it finds, with the decoded message, and appends it to
+`acars_log.csv`. Ctrl-C stops it and puts the scope's settings back.
+
+- It records 1 second at a time and then needs a few seconds to copy and decode it, so it
+  hears at most about a quarter of the traffic, and less when channels are busy.
+- The CRC column says how much to trust the text: `ok`, `fixed` (errors repaired), `bad`
+  (contains errors), `cut` (the end was missed) or `tail` (the start was missed, so the
+  aircraft is unknown).
+- `--sensitive` has a lower noise floor but records only 0.2 seconds at a time, so it cuts
+  off all but the shortest messages.
+- The default channels are the common North American ones. In Europe try 131.525, 131.725
+  and 131.825.
+- It does not decode VDL Mode 2, the newer system near 136.9 MHz.
+
 ## TV monitor
 
 ```
@@ -71,6 +94,7 @@ These use synthetic signals and don't need a scope:
 
 ```
 .venv/bin/python aprs-monitor/aprs_monitor.py --selftest
+.venv/bin/python acars-monitor/selftest.py
 .venv/bin/python tv-monitor/selftest.py
 ```
 
