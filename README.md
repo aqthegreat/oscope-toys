@@ -1,0 +1,79 @@
+# oscope-toys
+
+Radio experiments with a network-connected oscilloscope. The scope digitizes the
+antenna signal; Python copies the raw samples over the network and does the analysis.
+
+Written for and tested on a Siglent SDS824X HD. Other SDS800X HD models may work.
+
+| Tool | What it does |
+|---|---|
+| `aprs-monitor` | Live SNR and MER of 144.390 MHz APRS packets (does not decode them) |
+| `tv-monitor` | Logs MER and power of VHF digital TV channels for 24 hours, with an HTML report |
+
+## Before you connect an antenna
+
+- **Never transmit** into an antenna that is connected to the scope.
+- **Check for DC on the cable.** Powered TV preamps put voltage on the coax, which can
+  damage the scope or a terminator. Connect on the TV side of the power inserter.
+- Use a 50 ohm feed-through terminator at the scope input. Power readings assume one.
+
+## Setup
+
+Needs Python 3.8 or newer, on a computer on the same network as the scope.
+
+```
+git clone https://github.com/aqthegreat/oscope-toys.git
+cd oscope-toys
+python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt
+```
+
+The first run asks for the scope's address and saves it to `~/.config/oscope-toys/host`.
+Set `OSCOPE_HOST` or pass `--host` to override it.
+
+Connect the antenna to channel 1. The tools change the scope's settings, and only one
+can use the scope at a time.
+
+## APRS monitor
+
+```
+.venv/bin/python aprs-monitor/aprs_monitor.py
+```
+
+Prints a line for each look that contains a signal and appends it to `aprs_log.csv`.
+Ctrl-C stops it.
+
+- It takes a 10 ms snapshot about twice a second, so short packets can be missed.
+- 144.39 MHz is deliberately undersampled at 100 MSa/s and shows up at 44.39 MHz on the
+  scope's screen.
+- MER here means how constant the FM signal's amplitude is. It does not see phase errors.
+
+## TV monitor
+
+```
+.venv/bin/python tv-monitor/tv_monitor.py
+.venv/bin/python tv-monitor/tv_monitor.py --watch 11 --channels 9 11 13 --hours 6
+```
+
+Works with ATSC 1.0 (8VSB) on RF channels 7 to 13. These can differ from the channel
+numbers a TV displays. Each run gets a folder in `tv-monitor/runs` with `log.csv` and a
+`report.html` that updates every minute.
+
+- Watching other channels alongside the problem one shows whether a dropout is specific to
+  that channel or affects the whole antenna.
+- A TV typically loses the picture at about 15 dB MER.
+- Each reading is a 2 ms snapshot every 5 seconds, so brief glitches can be missed.
+- Strong reflections make it read 2 to 3 dB low, and a real TV may cope better or worse.
+
+## Self-tests
+
+These use synthetic signals and don't need a scope:
+
+```
+.venv/bin/python aprs-monitor/aprs_monitor.py --selftest
+.venv/bin/python tv-monitor/selftest.py
+```
+
+## License
+
+[MIT](LICENSE)
