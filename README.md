@@ -9,6 +9,7 @@ Written for and tested on a Siglent SDS824X HD. Other SDS800X HD models may work
 |---|---|
 | `aprs-monitor` | Live SNR and MER of 144.390 MHz APRS packets (does not decode them) |
 | `acars-monitor` | Decodes ACARS text messages between aircraft and the ground, 129 to 132 MHz |
+| `digital-monitor` | Finds digital radio systems (DMR, P25, NXDN and others), 126 to 174 MHz |
 | `tv-monitor` | Logs MER and power of VHF digital TV channels for 24 hours, with an HTML report |
 
 ## Before you connect an antenna
@@ -90,6 +91,34 @@ To explain messages that are already in the log:
   and 131.825.
 - It does not decode VDL Mode 2, the newer system near 136.9 MHz.
 
+## Digital radio monitor
+
+```
+.venv/bin/python digital-monitor/digital_monitor.py
+.venv/bin/python digital-monitor/digital_monitor.py --seconds 600
+```
+
+Prints each digital system it finds and appends every sighting to `digital_log.csv`. Ctrl-C
+stops it, puts the scope's settings back and prints a table of everything heard:
+
+```
+ 152.3450  DMR         repeater        43%    32  color code 2; idle
+ 155.0100  P25                        100%    38  NAC 293; WACN ABCDE; system 123; site 1-4; ...
+```
+
+- It recognizes DMR, P25 Phase 1, NXDN, dPMR, YSF, D-STAR, FLEX and POCSAG by their sync patterns.
+- It identifies systems only. It does not decode voice, messages or user IDs.
+- For P25 it reads what a control channel broadcasts about itself: network, site, frequency and
+  neighbor sites. You can look those up on [RadioReference](https://www.radioreference.com/).
+- DMR system names such as Capacity Plus are educated guesses.
+- It records 1 second every few seconds and examines 0.25 seconds of a channel at a time, so
+  run it for a while to catch channels that are rarely used.
+- 126 to 150 MHz folds onto 150 to 174 MHz. An inverted sync pattern shows which is which. For
+  signals it does not recognize, the real frequency may be 300 MHz minus the one shown.
+- It corrects for the scope's clock error using a P25 control channel, or else NOAA weather
+  radio, which can leave an error of about 1 kHz. Use `--ppm` to set it yourself.
+- SCADA has no common sync pattern, so it can only show up as "not recognized".
+
 ## TV monitor
 
 ```
@@ -114,6 +143,7 @@ These use synthetic signals and don't need a scope:
 ```
 .venv/bin/python aprs-monitor/aprs_monitor.py --selftest
 .venv/bin/python acars-monitor/selftest.py
+.venv/bin/python digital-monitor/selftest.py
 .venv/bin/python tv-monitor/selftest.py
 ```
 
