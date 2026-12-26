@@ -16,6 +16,7 @@ import argparse, csv, math, os, socket, struct, sys, time
 from datetime import datetime
 import numpy as np
 import acars
+from explain import explain
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from scope_host import get_host
 
@@ -225,6 +226,8 @@ def main():
                         text = "(ACARS-like, not decoded)" if r["mer"] > 3 else "(not ACARS, or too weak)"
                     print(("\r\033[K" if tty else "") + f"{when:%H:%M:%S}  {r['channel']:.3f}  {r['snr']:6.1f}  {r['mer']:6.1f}  "
                           f"{r['ms']:4.0f}  {m.get('crc', '-'):5}  {text}", flush=True)
+                    if why := explain(m):
+                        print(f"          => {why}", flush=True)
                 log.flush()
             if tty:
                 el = time.time() - start

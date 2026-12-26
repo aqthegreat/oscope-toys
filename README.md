@@ -60,6 +60,25 @@ Ctrl-C stops it.
 Prints each transmission it finds, with the decoded message, and appends it to
 `acars_log.csv`. Ctrl-C stops it and puts the scope's settings back.
 
+Under each message, a line starting with `=>` says what it means, as far as that is known:
+
+```
+N12221 UA1963 [H1] #M1BPOSN40007W106283,CHNGY,202020,280,EKR,203004,RACER,M45,241063,1423
+=> Flight management computer: position report; at 40.01N 106.47W; 28,000 ft; passed CHNGY 20:20:20 UTC; ...
+```
+
+To explain messages that are already in the log:
+
+```
+.venv/bin/python acars-monitor/explain.py
+```
+
+- Most ACARS is automatic data in layouts private to each airline. It explains position and
+  weather reports, gate and runway times, and some Boeing 737 and Airbus A320 engine data.
+  For the rest it gives only the type of message.
+- The layouts were worked out by hobbyists, not published by the airlines, so don't rely on them.
+- In engine data, fan is N1 and core is N2, in percent of full speed.
+
 - It records 1 second at a time and then needs a few seconds to copy and decode it, so it
   hears at most about a quarter of the traffic, and less when channels are busy.
 - The CRC column says how much to trust the text: `ok`, `fixed` (errors repaired), `bad`
