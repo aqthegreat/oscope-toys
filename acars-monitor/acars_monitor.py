@@ -67,8 +67,8 @@ class Scope:
             pass
         return self.get(int(self.get(int(self.get(1)))))
 
-    def setup(self, fs, tdiv):
-        for c in (":CHAN1:SWIT ON", ":CHAN1:COUP AC", ":CHAN1:OFFS 0", f":CHAN1:SCAL {VDIV}",
+    def setup(self, fs, tdiv, vdiv=VDIV):
+        for c in (":CHAN1:SWIT ON", ":CHAN1:COUP AC", ":CHAN1:OFFS 0", f":CHAN1:SCAL {vdiv}",
                   ":FUNC1 OFF",       # an on-screen FFT of this much data stalls the scope
                   ":TRIG:MODE AUTO", ":TRIG:RUN", ":ACQ:MDEP 100M", f":TIM:SCAL {tdiv}",
                   ":WAV:SOUR C1", ":WAV:WIDT BYTE", ":WAV:INT 1"):

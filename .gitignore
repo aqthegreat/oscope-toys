@@ -3,3 +3,4 @@ __pycache__/
 tv-monitor/runs/
 aprs-monitor/aprs_log.csv
 acars-monitor/acars_log.csv
+digital-monitor/digital_log.csv
